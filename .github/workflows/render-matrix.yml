@@ -75,8 +75,10 @@ jobs:
           echo "Generated $COUNT variants."
           echo "$MATRIX" | jq -c '.include[]' | head -5
           echo "..."
-
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
+          
+          echo "matrix<<EOF" >> $GITHUB_OUTPUT
+          echo "$MATRIX"   >> $GITHUB_OUTPUT
+          echo "EOF"       >> $GITHUB_OUTPUT
           echo "count=$COUNT"   >> $GITHUB_OUTPUT
 
   # =========================================================================
