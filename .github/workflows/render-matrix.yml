@@ -3,47 +3,94 @@ name: Render HyperFrames Video Matrix
 on:
   workflow_dispatch:
     inputs:
-      variants:
-        description: 'Comma-separated list of speed variants (e.g., "slow,fast")'
+      characters:
+        description: 'Comma-separated characters'
+        required: false
+        default: 'protagonist,watcher,wanderer,ascender'
+      palettes:
+        description: 'Comma-separated color palettes'
+        required: false
+        default: 'melancholic,chaotic,ethereal'
+      scenes:
+        description: 'Comma-separated scenes (add "sky,rain" for more variety)'
+        required: false
+        default: 'puddle'
+      environments:
+        description: 'Comma-separated environments (add "static,gradient" for more variety)'
+        required: false
+        default: 'rain'
+      speeds:
+        description: 'Comma-separated speeds'
         required: false
         default: 'slow,standard,fast'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/render-matrix.yml'
+      - 'composition/**'
+
+# Prevent two runs of the same workflow from stacking on the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   # =========================================================================
-  # STAGE 1: PREPARE (Generate the Dynamic Matrix)
+  # STAGE 1: PREPARE (Build a true cross-product matrix)
   # =========================================================================
   prepare:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      count: ${{ steps.set-matrix.outputs.count }}
     steps:
       - name: Generate Variant Matrix
         id: set-matrix
         run: |
-          # Define the dimensions of your combinatorial space.
-          # These arrays can be edited, or sourced from a JSON file.
-          CHARACTERS='["protagonist", "watcher", "wanderer", "ascender"]'
-          PALETTES='["melancholic", "chaotic", "ethereal"]'
-          
-          # The 'variants' input is a string like "slow,standard,fast".
-          # We convert it into a JSON array.
-          SPEEDS=$(echo '${{ inputs.variants }}' | jq -R -c 'split(",")')
-          
-          # Construct the final matrix JSON object.
-          # Using 'include' allows us to pass a full object per combination.
-          echo "matrix={\"include\":[{\"character\":$CHARACTERS,\"palette\":$PALETTES,\"speed\":$SPEEDS}]}" >> $GITHUB_OUTPUT
+          # Convert comma-separated inputs into JSON arrays.
+          CHARACTERS=$(echo '${{ inputs.characters }}'    | jq -R -c 'split(",")')
+          PALETTES=$(echo   '${{ inputs.palettes }}'     | jq -R -c 'split(",")')
+          SCENES=$(echo     '${{ inputs.scenes }}'       | jq -R -c 'split(",")')
+          ENVIRONMENTS=$(echo '${{ inputs.environments }}' | jq -R -c 'split(",")')
+          SPEEDS=$(echo     '${{ inputs.speeds }}'       | jq -R -c 'split(",")')
+
+          # Build a true cross-product matrix: one object per combination.
+          MATRIX=$(jq -n \
+            --argjson chars "$CHARACTERS" \
+            --argjson pals  "$PALETTES" \
+            --argjson scns  "$SCENES" \
+            --argjson envs  "$ENVIRONMENTS" \
+            --argjson spds  "$SPEEDS" \
+            '{include: [
+              $chars[] as $c |
+              $pals[]  as $p |
+              $scns[]  as $sc |
+              $envs[]  as $e |
+              $spds[]  as $s |
+              {character: $c, palette: $p, scene: $sc, environment: $e, speed: $s}
+            ]}')
+
+          COUNT=$(echo "$MATRIX" | jq '.include | length')
+
+          echo "Generated $COUNT variants."
+          echo "$MATRIX" | jq -c '.include[]' | head -5
+          echo "..."
+
+          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
+          echo "count=$COUNT"   >> $GITHUB_OUTPUT
 
   # =========================================================================
-  # STAGE 2: RENDER (Parallel Fan-Out)
+  # STAGE 2: RENDER (Parallel fan-out, capped at 20 concurrent runners)
   # =========================================================================
   render:
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
-      fail-fast: false # Do not cancel other variants if one fails
+      fail-fast: false
+      max-parallel: 20               # Respect free-tier concurrent job limit
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -51,50 +98,50 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22' # HyperFrames requires Node.js 22 or newer
+          node-version: '22'
 
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
-      # Recommended: Pin the HyperFrames CLI version for reproducible renders
       - name: Install HyperFrames CLI
         run: npm install -g hyperframes@0.8.185
 
-      # Essential for CI: prepares the bundled headless browser
       - name: Ensure Headless Browser
         run: npx hyperframes browser ensure
 
       - name: Render Video Variant
         env:
-          # Critical for GitHub Actions runners: disables the Chrome sandbox
           HYPERFRAMES_CHROME_SANDBOX: "0"
         run: |
-          # Build the variables JSON for this specific matrix combination
+          # Build the variables JSON for this specific combination.
           VARS=$(jq -n \
             --arg char "${{ matrix.character }}" \
-            --arg pal "${{ matrix.palette }}" \
-            --arg spd "${{ matrix.speed }}" \
-            '{character: $char, palette: $pal, speed: $spd}')
-          
-          echo "Rendering with variables: $VARS"
-          
-          # --variables: Passes the JSON object to the renderer
-          # --strict-variables: Fails if the composition does not declare the variable
+            --arg pal  "${{ matrix.palette }}" \
+            --arg sc   "${{ matrix.scene }}" \
+            --arg env  "${{ matrix.environment }}" \
+            --arg spd  "${{ matrix.speed }}" \
+            '{character: $char, palette: $pal, scene: $sc, environment: $env, speed: $spd}')
+
+          OUT="renders/${{ matrix.character }}-${{ matrix.palette }}-${{ matrix.scene }}-${{ matrix.environment }}-${{ matrix.speed }}.mp4"
+          echo "Rendering $OUT"
+          echo "Variables: $VARS"
+
           npx hyperframes render \
             --variables "$VARS" \
             --strict-variables \
-            --output "renders/${{ matrix.character }}-${{ matrix.palette }}-${{ matrix.speed }}.mp4" \
+            --output "$OUT" \
             ./composition
 
       - name: Upload Video Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: video-${{ matrix.character }}-${{ matrix.palette }}-${{ matrix.speed }}
+          name: video-${{ matrix.character }}-${{ matrix.palette }}-${{ matrix.scene }}-${{ matrix.environment }}-${{ matrix.speed }}
           path: renders/*.mp4
           retention-days: 1
+          if-no-files-found: error
 
   # =========================================================================
-  # STAGE 3: COMPOSE (Fan-In & Stitch)
+  # STAGE 3: COMPOSE (Fan-in and stitch all renders into one showreel)
   # =========================================================================
   compose:
     needs: render
@@ -108,24 +155,28 @@ jobs:
           merge-multiple: true
 
       - name: List Downloaded Files
-        run: ls -R downloads
+        run: |
+          echo "Downloaded $(find downloads -name '*.mp4' | wc -l) videos"
+          find downloads -name '*.mp4' | sort
 
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Compose Showreel (Sequential Stitch)
         run: |
-          # Create a text file listing all MP4s for FFmpeg's concat demuxer
-          for f in downloads/*.mp4; do
+          # Order files alphabetically for a deterministic concat order.
+          find downloads -name '*.mp4' | sort | while read -r f; do
             echo "file '$PWD/$f'" >> concat_list.txt
           done
+          wc -l concat_list.txt
           cat concat_list.txt
-          
-          # Concatenate into a single showreel
+
           ffmpeg -f concat -safe 0 -i concat_list.txt -c copy final_showreel.mp4
+          ls -lh final_showreel.mp4
 
       - name: Upload Final Showreel
         uses: actions/upload-artifact@v4
         with:
           name: final-showreel
           path: final_showreel.mp4
+          retention-days: 7
