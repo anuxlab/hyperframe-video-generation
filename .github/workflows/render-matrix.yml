@@ -1,0 +1,131 @@
+name: Render HyperFrames Video Matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: 'Comma-separated list of speed variants (e.g., "slow,fast")'
+        required: false
+        default: 'slow,standard,fast'
+
+jobs:
+  # =========================================================================
+  # STAGE 1: PREPARE (Generate the Dynamic Matrix)
+  # =========================================================================
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Generate Variant Matrix
+        id: set-matrix
+        run: |
+          # Define the dimensions of your combinatorial space.
+          # These arrays can be edited, or sourced from a JSON file.
+          CHARACTERS='["protagonist", "watcher", "wanderer", "ascender"]'
+          PALETTES='["melancholic", "chaotic", "ethereal"]'
+          
+          # The 'variants' input is a string like "slow,standard,fast".
+          # We convert it into a JSON array.
+          SPEEDS=$(echo '${{ inputs.variants }}' | jq -R -c 'split(",")')
+          
+          # Construct the final matrix JSON object.
+          # Using 'include' allows us to pass a full object per combination.
+          echo "matrix={\"include\":[{\"character\":$CHARACTERS,\"palette\":$PALETTES,\"speed\":$SPEEDS}]}" >> $GITHUB_OUTPUT
+
+  # =========================================================================
+  # STAGE 2: RENDER (Parallel Fan-Out)
+  # =========================================================================
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false # Do not cancel other variants if one fails
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22' # HyperFrames requires Node.js 22 or newer
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      # Recommended: Pin the HyperFrames CLI version for reproducible renders
+      - name: Install HyperFrames CLI
+        run: npm install -g hyperframes@0.8.185
+
+      # Essential for CI: prepares the bundled headless browser
+      - name: Ensure Headless Browser
+        run: npx hyperframes browser ensure
+
+      - name: Render Video Variant
+        env:
+          # Critical for GitHub Actions runners: disables the Chrome sandbox
+          HYPERFRAMES_CHROME_SANDBOX: "0"
+        run: |
+          # Build the variables JSON for this specific matrix combination
+          VARS=$(jq -n \
+            --arg char "${{ matrix.character }}" \
+            --arg pal "${{ matrix.palette }}" \
+            --arg spd "${{ matrix.speed }}" \
+            '{character: $char, palette: $pal, speed: $spd}')
+          
+          echo "Rendering with variables: $VARS"
+          
+          # --variables: Passes the JSON object to the renderer
+          # --strict-variables: Fails if the composition does not declare the variable
+          npx hyperframes render \
+            --variables "$VARS" \
+            --strict-variables \
+            --output "renders/${{ matrix.character }}-${{ matrix.palette }}-${{ matrix.speed }}.mp4" \
+            ./composition
+
+      - name: Upload Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ matrix.character }}-${{ matrix.palette }}-${{ matrix.speed }}
+          path: renders/*.mp4
+          retention-days: 1
+
+  # =========================================================================
+  # STAGE 3: COMPOSE (Fan-In & Stitch)
+  # =========================================================================
+  compose:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download All Video Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloads
+          pattern: video-*
+          merge-multiple: true
+
+      - name: List Downloaded Files
+        run: ls -R downloads
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Compose Showreel (Sequential Stitch)
+        run: |
+          # Create a text file listing all MP4s for FFmpeg's concat demuxer
+          for f in downloads/*.mp4; do
+            echo "file '$PWD/$f'" >> concat_list.txt
+          done
+          cat concat_list.txt
+          
+          # Concatenate into a single showreel
+          ffmpeg -f concat -safe 0 -i concat_list.txt -c copy final_showreel.mp4
+
+      - name: Upload Final Showreel
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-showreel
+          path: final_showreel.mp4
