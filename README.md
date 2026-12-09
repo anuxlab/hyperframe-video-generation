@@ -17,7 +17,13 @@ Node.js, FFmpeg and the HyperFrames CLI are installed by `.github/actions/setup-
 
 Outputs: 
 
-1. Pipe and Fallen Star
+1. Motion Graphics [ I think its best for this only ]
+<img width="895" height="493" alt="image" src="https://github.com/user-attachments/assets/efecd7e5-70c7-4a9c-a583-f1808832baba" />
+<img width="895" height="493" alt="image" src="https://github.com/user-attachments/assets/ba687a48-245d-459c-9a05-33ed1295cc56" />
+<img width="895" height="493" alt="image" src="https://github.com/user-attachments/assets/be71d866-a5a2-4ed6-a751-6f64cedf0d47" />
+<img width="895" height="493" alt="image" src="https://github.com/user-attachments/assets/77128172-b2f3-4d7a-8886-688768e44ad4" />
+
+2. Pipe and Fallen Star
 <img width="904" height="497" alt="image" src="https://github.com/user-attachments/assets/779bb0bb-a9e3-415d-bf50-d5d0c22f6b96" />
 <img width="904" height="497" alt="image" src="https://github.com/user-attachments/assets/d19cba20-86ae-4754-8221-706e4b31cd24" />
 <img width="904" height="497" alt="image" src="https://github.com/user-attachments/assets/c95ea0d3-6e8f-49ca-9502-99a0cc0db9a3" />
