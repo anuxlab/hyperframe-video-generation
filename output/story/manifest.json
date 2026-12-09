@@ -1,0 +1,17 @@
+{
+  "name": "pip-and-the-fallen-star",
+  "duration_seconds": 54.8,
+  "clips": [
+    "01-title",
+    "02-workshop",
+    "03-forest",
+    "04-sea",
+    "05-storm",
+    "06-dragon",
+    "07-sky",
+    "08-credits"
+  ],
+  "generated_at": "2026-12-09T06:13:50.274151+00:00",
+  "run_url": "https://github.com/anuxlab/hyperframe-video-generation/actions/runs/48241789585",
+  "commit": "92938eb4251f9a8dc699e6e3bd737958783ff723"
+}
