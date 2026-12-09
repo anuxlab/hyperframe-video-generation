@@ -1,0 +1,18 @@
+{
+  "name": "motion-graphics-reel",
+  "duration_seconds": 58.0,
+  "clips": [
+    "m01-kinetic-type",
+    "m02-data-viz",
+    "m03-logo-reveal",
+    "m04-3d-cards",
+    "m05-text-fx",
+    "m06-liquid",
+    "m07-broadcast",
+    "m08-radial-viz",
+    "m09-overlay-alpha"
+  ],
+  "generated_at": "2026-12-09T06:20:57.149727+00:00",
+  "run_url": "https://github.com/anuxlab/hyperframe-video-generation/actions/runs/48241789457",
+  "commit": "92938eb4251f9a8dc699e6e3bd737958783ff723"
+}
