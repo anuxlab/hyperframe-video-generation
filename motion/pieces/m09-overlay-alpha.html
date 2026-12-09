@@ -1,0 +1,27 @@
+<style>
+#root{background:transparent!important}
+#bar{position:absolute;left:120px;bottom:140px;width:900px;height:130px;border-radius:20px;background:rgba(10,14,30,.82);border:2px solid rgba(255,255,255,.25);overflow:hidden}
+#bar:before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(#4af0c4,#4a8cff)}
+#bt{position:absolute;left:50px;top:16px;font-size:46px;font-weight:800}
+#bs{position:absolute;left:50px;top:76px;font-size:26px;color:#9fb0ff;letter-spacing:3px;text-transform:uppercase}
+#badge{position:absolute;right:120px;top:100px;width:220px;height:220px}
+#shine{position:absolute;top:0;bottom:0;width:120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}
+#alpha{position:absolute;left:120px;top:100px;font-size:34px;letter-spacing:10px;font-weight:800;background:#ff3d5a;padding:10px 24px;border-radius:10px}
+</style>
+<div id="alpha">ALPHA CHANNEL</div>
+<svg id="badge" viewBox="0 0 220 220"><circle cx="110" cy="110" r="90" fill="rgba(10,14,30,.8)" stroke="rgba(255,255,255,.3)" stroke-width="3"/>
+<circle id="arc" cx="110" cy="110" r="90" fill="none" stroke="#4af0c4" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 110 110)"/>
+<text id="pct" x="110" y="128" text-anchor="middle" font-size="60" font-weight="800" fill="#fff" font-family="Inter,Arial,sans-serif">0%</text></svg>
+<div id="bar"><div id="bt">Transparent by design</div><div id="bs">Rendered as WebM with alpha</div><div id="shine"></div></div>
+<script>
+HF.scene(function(tl,h){
+  tl.from('#alpha',{x:-300,opacity:0,duration:.6,ease:'power3.out'},.2);
+  tl.from('#bar',{x:-1100,duration:.8,ease:'power4.out'},.5);
+  tl.from(['#bt','#bs'],{opacity:0,y:20,duration:.5,stagger:.12},1.1);
+  tl.fromTo('#shine',{x:-200},{x:1100,duration:1,ease:'power2.inOut'},1.6);
+  tl.from('#badge',{scale:0,rotation:-120,transformOrigin:'50% 50%',duration:.8,ease:'back.out(1.8)'},.9);
+  tl.to('#arc',{strokeDashoffset:.12,duration:2.4,ease:'power2.out'},1.2);
+  var o={v:0};tl.to(o,{v:88,duration:2.4,ease:'power2.out',onUpdate:function(){h.$('#pct').textContent=Math.round(o.v)+'%';}},1.2);
+  tl.to(['#bar','#alpha','#badge'],{opacity:0,y:30,duration:.5,stagger:.08},5.2);
+});
+</script>

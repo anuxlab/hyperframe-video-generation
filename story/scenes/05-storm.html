@@ -1,0 +1,45 @@
+<style>
+.sky{background:linear-gradient(#0a0c18,#1b2038 60%,#2c3454)}
+.cloud{position:absolute;border-radius:50%;background:#252b45}
+.sea{position:absolute;left:0;right:0;top:780px;bottom:0;background:linear-gradient(#0c1a38,#060d20)}
+.cliff{position:absolute;right:-40px;bottom:0;width:760px;height:520px;background:#0b0e1a;clip-path:polygon(0 100%,18% 40%,40% 30%,60% 8%,100% 0,100% 100%)}
+.rain{position:absolute;width:3px;height:60px;background:linear-gradient(transparent,rgba(190,210,255,.7));transform:rotate(14deg);opacity:.0}
+#bolt{position:absolute;left:760px;top:0;width:260px;height:760px;opacity:0}
+</style>
+<div class="layer sky" id="sky"></div>
+<div class="cloud" style="left:-100px;top:-120px;width:900px;height:380px"></div><div class="cloud" style="left:600px;top:-160px;width:1000px;height:420px;background:#1d2238"></div>
+<div class="cloud" style="left:1300px;top:-110px;width:800px;height:340px"></div>
+<div class="sea"></div><div class="cliff"></div>
+<svg id="bolt" viewBox="0 0 260 760"><polyline points="180,0 90,300 160,310 40,760" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" style="filter:drop-shadow(0 0 20px #bfe0ff)"/></svg>
+<div class="cw" id="nimw" style="left:900px;top:160px;width:900px"></div>
+<div class="cw" id="pipw" style="left:240px;top:600px;width:150px"></div>
+<div class="cw" id="lunaw" style="left:380px;top:640px;width:210px"></div>
+<div class="layer" id="rain"></div>
+<div id="flash" class="layer" style="background:#dfe9ff;opacity:0"></div>
+<div class="bubble" id="b1" style="left:150px;top:470px;--tail:160px">That's... a dragon!</div>
+<div class="caption" id="cap">But a Cloud Dragon guards the shore, and the star is behind him...</div>
+<div class="vignette"></div>
+<script>
+HF.scene(function(tl,h){
+  var $=h.$; $('#nimw').innerHTML=HF.C.nimbus(); $('#pipw').innerHTML=HF.C.pip(); $('#lunaw').innerHTML=HF.C.luna();
+  var r=h.rng(77),host=$('#rain'),i;
+  for(i=0;i<120;i++){ var d=document.createElement('div'); d.className='rain'; d.style.left=(r()*2100-100)+'px'; d.style.top=(-80)+'px'; host.appendChild(d);
+    var dur=.45+r()*.3, reps=Math.ceil(h.D/dur)+1;
+    tl.fromTo(d,{y:-80,opacity:.7},{y:1160,opacity:.7,duration:dur,repeat:reps,ease:'none'},r()*dur); }
+  tl.from('#cap',{opacity:0,y:20,duration:.8},.3); tl.to('#cap',{opacity:0,duration:.5},4.6);
+  // heroes brace
+  tl.from(['#pipw','#lunaw'],{x:-300,duration:1.2,ease:'power2.out',stagger:.2},0);
+  tl.to('#pipw .body',{x:3,duration:.06,yoyo:true,repeat:60},1.5);
+  // lightning
+  [1.2,3.1,4.8].forEach(function(t){
+    tl.to('#flash',{opacity:.75,duration:.06,yoyo:true,repeat:3},t);
+    tl.to('#bolt',{opacity:1,duration:.05,yoyo:true,repeat:3},t); });
+  // dragon looms
+  tl.fromTo('#nimw',{x:900,opacity:0,scale:.7},{x:0,opacity:1,scale:1,duration:2,ease:'power3.out'},1.1);
+  tl.to('#nimw .head',{rotation:-5,svgOrigin:'400 150',duration:1.2,yoyo:true,repeat:5,ease:'sine.inOut'},3);
+  tl.to('#nimw .tailg',{y:16,duration:.8,yoyo:true,repeat:9,ease:'sine.inOut'},1);
+  tl.to('#nimw .eye',{fill:'#ff6a5a',duration:.3},3.4);
+  tl.fromTo('#b1',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},4.3);
+  tl.to('#nimw',{x:-60,scale:1.08,duration:2.2,ease:'power1.inOut'},4.4);
+});
+</script>

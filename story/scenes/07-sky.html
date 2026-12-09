@@ -1,0 +1,50 @@
+<style>
+.sky{background:linear-gradient(#050816,#0f1a4a 55%,#223a7a)}
+.aur{position:absolute;left:-200px;width:2400px;height:300px;opacity:0;filter:blur(24px);mix-blend-mode:screen}
+.hill{position:absolute;left:-200px;right:-200px;bottom:-260px;height:620px;border-radius:50% 50% 0 0;background:#0a1026}
+.ring{position:absolute;border-radius:50%;border:8px solid rgba(255,225,130,.9);opacity:0}
+#cons{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#end{position:absolute;left:0;right:0;top:130px;text-align:center;font-size:84px;font-weight:800;letter-spacing:8px;color:#fff6d0;text-shadow:0 0 40px rgba(255,214,90,.8);opacity:0}
+</style>
+<div class="layer sky" id="sky"></div>
+<div class="aur" id="a1" style="top:140px;background:linear-gradient(90deg,#2affb5,#4a7dff,#c04aff)"></div>
+<div class="aur" id="a2" style="top:260px;height:220px;background:linear-gradient(90deg,#c04aff,#ff6ab5,#4affd0)"></div>
+<svg id="cons" viewBox="0 0 1920 1080"><polyline id="cl" points="560,330 760,250 960,340 1160,240 1360,330" pathLength="1" fill="none" stroke="#ffe9a6" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/>
+<g fill="#fff6d0"><circle cx="560" cy="330" r="9" class="cs"/><circle cx="760" cy="250" r="9" class="cs"/><circle cx="960" cy="340" r="9" class="cs"/><circle cx="1160" cy="240" r="9" class="cs"/><circle cx="1360" cy="330" r="9" class="cs"/></g></svg>
+<div class="hill"></div>
+<div class="ring" id="r1" style="left:885px;top:640px;width:150px;height:150px"></div>
+<div class="ring" id="r2" style="left:885px;top:640px;width:150px;height:150px"></div>
+<div class="cw" id="starw" style="left:885px;top:700px;width:150px"></div>
+<div class="cw" id="owlw" style="left:200px;top:700px;width:240px"></div>
+<div class="cw" id="lunaw" style="left:560px;top:790px;width:300px"></div>
+<div class="cw" id="pipw" style="left:1000px;top:740px;width:200px"></div>
+<div class="cw" id="octow" style="left:1360px;top:730px;width:210px"></div>
+<div class="cw" id="nimw" style="left:1480px;top:260px;width:420px"></div>
+<div id="end">THE SKY IS WHOLE AGAIN</div>
+<div class="caption" id="cap">Together, they carried the star home</div>
+<div class="vignette"></div>
+<script>
+HF.scene(function(tl,h){
+  var $=h.$; $('#starw').innerHTML=HF.C.star(); $('#owlw').innerHTML=HF.C.owl(); $('#lunaw').innerHTML=HF.C.luna();
+  $('#pipw').innerHTML=HF.C.pip(); $('#octow').innerHTML=HF.C.octo(); $('#nimw').innerHTML=HF.C.nimbus();
+  h.stars(tl,$('#sky'),160,81,{maxY:760});
+  tl.from('#cap',{opacity:0,y:20,duration:.8},.2); tl.to('#cap',{opacity:0,duration:.5},2.6);
+  tl.from(['#owlw','#lunaw','#pipw','#octow'],{y:300,opacity:0,duration:.9,stagger:.2,ease:'back.out(1.5)'},0);
+  tl.from('#nimw',{x:500,opacity:0,duration:1.4,ease:'power2.out'},.6);
+  tl.to('#pipw .armR',{rotation:-130,svgOrigin:'154 153',duration:.5,ease:'back.out(2)'},2);
+  tl.to('#starw .core',{rotation:360,svgOrigin:'100 100',duration:8,ease:'none'},0);
+  tl.to('#starw .halo',{scale:1.3,svgOrigin:'100 100',duration:.8,yoyo:true,repeat:9,ease:'sine.inOut'},0);
+  // the star ascends
+  tl.to('#starw',{y:-520,scale:1.8,duration:2.6,ease:'power2.in'},3);
+  ['#r1','#r2'].forEach(function(r,i){ tl.fromTo(r,{opacity:.9,scale:.4},{opacity:0,scale:9,duration:2.2,ease:'power2.out'},5.4+i*.4); });
+  tl.fromTo('#starw',{opacity:1},{opacity:0,duration:.3},5.6);
+  // sky wakes: aurora + constellation
+  tl.fromTo('#a1',{opacity:0,x:-200},{opacity:.55,x:0,duration:2.4,ease:'sine.out'},5.4);
+  tl.fromTo('#a2',{opacity:0,x:200},{opacity:.45,x:0,duration:2.4,ease:'sine.out'},5.8);
+  tl.to('#a1',{y:24,duration:1.2,yoyo:true,repeat:3,ease:'sine.inOut'},7.2);
+  tl.to('#cl',{strokeDashoffset:0,duration:1.8,ease:'power1.inOut'},5.8);
+  tl.from('.cs',{scale:0,transformOrigin:'50% 50%',duration:.4,stagger:.3,ease:'back.out(3)'},5.8);
+  tl.to('#end',{opacity:1,duration:.9},6.4);
+  tl.to(['#pipw .armL','#pipw .armR'],{rotation:-50,svgOrigin:'154 153',duration:.35,yoyo:true,repeat:5,ease:'sine.inOut'},6);
+});
+</script>

@@ -1,0 +1,45 @@
+<style>
+.sky{background:linear-gradient(#0b1236,#2a3b78 70%,#6b7fb8)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(#25314f,#121a30)}
+.ring{position:absolute;border-radius:50%;border:6px solid rgba(255,225,130,.8);opacity:0}
+.tear{position:absolute;width:14px;height:22px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#9fd8ff;opacity:0}
+</style>
+<div class="layer sky" id="sky"></div><div class="ground"></div>
+<div class="cw" id="nimw" style="left:900px;top:300px;width:900px"></div>
+<div class="cw" id="starw" style="left:1130px;top:430px;width:150px"></div>
+<div class="ring" id="r1" style="left:1130px;top:430px;width:150px;height:150px"></div>
+<div class="ring" id="r2" style="left:1130px;top:430px;width:150px;height:150px"></div>
+<div class="tear" id="tear" style="left:1560px;top:470px"></div>
+<div class="cw" id="pipw" style="left:240px;top:650px;width:260px"></div>
+<div class="cw" id="lunaw" style="left:520px;top:720px;width:330px"></div>
+<div class="bubble" id="b1" style="left:120px;top:470px;--tail:200px">You're not scary. You're lonely.</div>
+<div class="bubble" id="b2" style="left:1180px;top:140px;--tail:420px;color:#2b2f55">The star was my only light...</div>
+<div class="bubble" id="b3" style="left:260px;top:450px;--tail:240px">Come with us! We'll light it together.</div>
+<div class="caption" id="cap">Sometimes the biggest storms hide the loneliest hearts</div>
+<div class="vignette"></div>
+<script>
+HF.scene(function(tl,h){
+  var $=h.$; $('#nimw').innerHTML=HF.C.nimbus(); $('#pipw').innerHTML=HF.C.pip(); $('#lunaw').innerHTML=HF.C.luna(); $('#starw').innerHTML=HF.C.star();
+  h.stars(tl,$('#sky'),80,64,{maxY:520});
+  tl.to('#nimw .eye',{fill:'#1c2340',duration:.1},0);
+  tl.from('#cap',{opacity:0,y:20,duration:.8},.2); tl.to('#cap',{opacity:0,duration:.5},2.6);
+  tl.to('#starw .halo',{scale:1.25,svgOrigin:'100 100',duration:.9,yoyo:true,repeat:9,ease:'sine.inOut'},0);
+  tl.to('#starw .core',{rotation:360,svgOrigin:'100 100',duration:8,ease:'none'},0);
+  tl.to('#nimw',{y:10,duration:1.4,yoyo:true,repeat:5,ease:'sine.inOut'},0);
+  // Pip steps forward
+  tl.to('#pipw',{x:280,duration:2,ease:'power2.out'},.5);
+  tl.fromTo('#b1',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},2.4); tl.to('#b1',{opacity:0,duration:.3},4.1);
+  tl.to('#nimw .mouth',{attr:{d:'M384 190 Q404 176 424 190'},duration:.3},4.1);
+  tl.fromTo('#tear',{opacity:1,y:0},{y:160,opacity:0,duration:1.1,ease:'power1.in'},4.4);
+  tl.fromTo('#b2',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},4.2); tl.to('#b2',{opacity:0,duration:.3},5.6);
+  // Pip offers hand; chest glows
+  tl.to('#pipw .armR',{rotation:-70,svgOrigin:'154 153',duration:.5,ease:'back.out(2)'},4.5);
+  tl.to('#pipw .chest',{fill:'#fff',duration:.5,yoyo:true,repeat:5},4.6);
+  tl.fromTo('#b3',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},5.7); tl.to('#b3',{opacity:0,duration:.3},7.4);
+  // star drifts to Pip, rings of light
+  tl.to('#starw',{x:-520,y:150,scale:.9,duration:2,ease:'power2.inOut'},5.6);
+  ['#r1','#r2'].forEach(function(r,i){ tl.fromTo(r,{opacity:.9,scale:.5},{opacity:0,scale:5,duration:1.8,ease:'power2.out'},5.8+i*.5); });
+  tl.to('#lunaw .tail',{rotation:14,svgOrigin:'240 150',duration:.3,yoyo:true,repeat:15,ease:'sine.inOut'},3);
+  tl.to('#nimw',{x:-60,duration:2.4,ease:'sine.inOut'},5.6);
+});
+</script>

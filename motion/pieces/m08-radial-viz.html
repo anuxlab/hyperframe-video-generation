@@ -1,0 +1,32 @@
+<style>
+.bg{background:radial-gradient(circle at 50% 50%,#1a0f3a,#05050c 70%)}
+#core{position:absolute;left:810px;top:390px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#fff,#b48cff 60%,#4a8cff);box-shadow:0 0 120px #8a5cff}
+.wrap{position:absolute;left:955px;top:540px;width:10px;height:0}
+.bar{position:absolute;left:0;top:170px;width:10px;height:200px;border-radius:5px}
+#t{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:36px;letter-spacing:12px;color:#aab2e8;text-transform:uppercase}
+</style>
+<div class="layer bg"></div><div class="tag"><b>08</b>Audio-style radial visualiser</div>
+<div id="bars"></div><div id="core"></div><div id="t">Deterministic. Seeded. Frame-accurate.</div>
+<script>
+HF.scene(function(tl,h){
+  var N=96,host=h.$('#bars'),r=h.rng(21),i,k;
+  var bars=[];
+  for(i=0;i<N;i++){var w=document.createElement('div');w.className='wrap';w.style.transform='rotate('+(i/N*360)+'deg)';
+    var b=document.createElement('div');b.className='bar';b.style.background='hsl('+(220+i/N*140)+',90%,65%)';
+    w.appendChild(b);host.appendChild(w);bars.push(b);}
+  tl.set(bars,{scaleY:.1,transformOrigin:'50% 0%'},0);
+  // 14 beats; each bar gets a seeded height per beat, tweened between beats
+  var beats=14,beat=(h.D-1.2)/beats;
+  bars.forEach(function(b,i){
+    var r2=h.rng(i*31+7);
+    for(k=0;k<beats;k++){
+      var env=.35+.65*Math.abs(Math.sin(k*.9+i*.12)),hgt=.2+r2()*env*1.6;
+      tl.to(b,{scaleY:hgt,duration:beat,ease:'sine.inOut'},.5+k*beat);
+    }});
+  tl.fromTo('#bars',{opacity:0,scale:.3,rotation:-60},{opacity:1,scale:1,rotation:0,duration:1.2,ease:'back.out(1.4)'},0);
+  tl.to('#bars',{rotation:90,duration:h.D-.5,ease:'none'},.5);
+  for(k=0;k<beats;k++){tl.to('#core',{scale:1.14,duration:beat*.25,ease:'power2.out'},.5+k*beat);tl.to('#core',{scale:1,duration:beat*.7,ease:'power2.in'},.5+k*beat+beat*.25);}
+  tl.from('#t',{opacity:0,y:20,duration:.9},1.2);
+  tl.to(['#bars','#core','#t'],{opacity:0,duration:.6},h.D-.7);
+});
+</script>

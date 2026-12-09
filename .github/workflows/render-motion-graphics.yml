@@ -1,0 +1,103 @@
+name: Render Motion Graphics Showcase (matrix → reel)
+
+# Renders each motion-graphics piece in motion/pieces.json in parallel (kinetic type, data viz,
+# logo reveal, 3D cards, text FX, liquid shapes, broadcast graphics, radial visualiser and a
+# transparent-alpha WebM overlay), then assembles a reel and commits everything to output/motion/.
+on:
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: Encoding quality
+        type: choice
+        options: [draft, standard, high]
+        default: standard
+      fps:
+        description: Frames per second
+        type: choice
+        options: ['24', '30', '60']
+        default: '30'
+      commit:
+        description: Commit outputs back to the repo
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ['motion/**', 'tools/**', '.github/workflows/render-motion-graphics.yml', '.github/actions/**']
+
+concurrency:
+  group: render-motion-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "matrix=$(python3 tools/cfg.py motion/pieces.json matrix)" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-hyperframes
+      - name: Render ${{ matrix.id }} (${{ matrix.format }})
+        run: tools/render.sh motion "${{ matrix.id }}" "clips/${{ matrix.id }}.${{ matrix.format }}" "${{ inputs.fps || '30' }}" "${{ inputs.quality || 'standard' }}" "${{ matrix.format }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip-${{ matrix.id }}
+          path: clips/${{ matrix.id }}.${{ matrix.format }}
+          retention-days: 7
+          if-no-files-found: error
+
+  aggregate:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: ./.github/actions/setup-hyperframes
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clip-*
+          path: clips
+          merge-multiple: true
+      - name: Assemble the reel
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          ls -la clips
+          rm -rf output/motion && mkdir -p output/motion
+          tools/aggregate.sh motion clips output/motion
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motion-reel
+          path: output/motion/final/*.mp4
+          retention-days: 14
+      - name: Commit outputs back
+        if: ${{ github.event_name == 'push' || inputs.commit }}
+        run: |
+          git config user.name  "hyperframes-bot"
+          git config user.email "hyperframes-bot@users.noreply.github.com"
+          git add output/motion
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "chore(motion): render showcase reel [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((RANDOM % 8 + 3))
+          done
+          echo "push failed after retries"; exit 1

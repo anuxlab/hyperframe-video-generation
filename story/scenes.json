@@ -1,0 +1,15 @@
+{
+  "title": "Pip and the Fallen Star",
+  "output": "pip-and-the-fallen-star",
+  "crossfade": 0.6,
+  "scenes": [
+    { "id": "01-title",    "duration": 6 },
+    { "id": "02-workshop", "duration": 8 },
+    { "id": "03-forest",   "duration": 8 },
+    { "id": "04-sea",      "duration": 8 },
+    { "id": "05-storm",    "duration": 7 },
+    { "id": "06-dragon",   "duration": 8 },
+    { "id": "07-sky",      "duration": 8 },
+    { "id": "08-credits",  "duration": 6 }
+  ]
+}

@@ -1,0 +1,29 @@
+<style>
+.bg{background:linear-gradient(160deg,#120c2e,#0a1f3a)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;perspective:1600px}
+#ring3d{position:absolute;left:960px;top:540px;width:0;height:0;transform-style:preserve-3d}
+.wrap{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.card{position:absolute;left:-190px;top:-250px;width:380px;height:500px;border-radius:28px;padding:34px;box-sizing:border-box;
+  backface-visibility:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.card h3{margin:0 0 12px;font-size:44px}.card p{margin:0;font-size:24px;opacity:.85;line-height:1.35}
+.card .n{font-size:120px;font-weight:900;opacity:.35;line-height:1}
+#cap{position:absolute;left:0;right:0;bottom:90px;text-align:center;font-size:40px;font-weight:700;letter-spacing:4px}
+</style>
+<div class="layer bg"></div><div class="grid"></div><div class="tag"><b>04</b>3D perspective carousel</div>
+<div id="stage"><div id="ring3d"></div></div><div id="cap">Real CSS 3D transforms, rendered frame-perfect</div>
+<script>
+HF.scene(function(tl,h){
+  var items=[['Scenes','Compose in plain HTML','#ff5c8a,#ff8a5c'],['Timeline','One paused GSAP timeline','#4af0c4,#4a8cff'],['Matrix','Render scenes in parallel','#b48cff,#6a5cff'],['Stitch','Aggregate with FFmpeg','#ffb347,#ff5c5c'],['Commit','Publish the result to git','#4aff9a,#2bb8a0'],['Ship','Share the MP4 anywhere','#6ab7ff,#8a5cff']];
+  var ring=h.$('#ring3d'),R=620,n=items.length;
+  items.forEach(function(it,i){var w=document.createElement('div');w.className='wrap';w.style.transform='rotateY('+(i*360/n)+'deg)';
+    var c=document.createElement('div');c.className='card';var g=it[2].split(',');
+    c.style.background='linear-gradient(150deg,'+g[0]+','+g[1]+')';c.style.transform='translateZ('+R+'px)';
+    c.innerHTML='<div class="n">0'+(i+1)+'</div><h3>'+it[0]+'</h3><p>'+it[1]+'</p>';w.appendChild(c);ring.appendChild(w);});
+  tl.fromTo(ring,{rotationY:-220,scale:.4,opacity:0},{rotationY:0,scale:1,opacity:1,duration:1.6,ease:'power3.out'},0);
+  tl.to(ring,{rotationY:-360,duration:5,ease:'power1.inOut'},1.4);
+  tl.fromTo('#stage',{rotationX:18},{rotationX:-8,duration:6.4,ease:'sine.inOut'},0.3);
+  tl.fromTo('.card',{y:60},{y:0,duration:1,stagger:.1,ease:'back.out(1.6)'},.2);
+  tl.from('#cap',{opacity:0,y:30,duration:.9},1.2);
+  tl.to(ring,{scale:.2,opacity:0,duration:.6,ease:'power3.in'},6.4);
+});
+</script>

@@ -1,0 +1,35 @@
+<style>
+.bg{background:#06070d}
+.blob{position:absolute;width:760px;height:760px;filter:blur(70px);mix-blend-mode:screen;opacity:.85}
+#b1{left:120px;top:60px;background:radial-gradient(circle,#ff3d7f,transparent 65%)}
+#b2{left:1000px;top:200px;background:radial-gradient(circle,#3d7fff,transparent 65%)}
+#b3{left:520px;top:420px;background:radial-gradient(circle,#2bffc6,transparent 65%)}
+#b4{left:1200px;top:-120px;background:radial-gradient(circle,#ffb347,transparent 65%)}
+#shape{position:absolute;left:660px;top:240px;width:600px;height:600px;background:linear-gradient(135deg,#fff,#cfe0ff);
+  border-radius:50% 50% 50% 50%/50% 50% 50% 50%;box-shadow:0 0 120px rgba(255,255,255,.35)}
+#t{position:absolute;left:0;right:0;top:470px;text-align:center;font-size:92px;font-weight:900;color:#0a0f26;letter-spacing:4px;mix-blend-mode:normal}
+.dot{position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;left:947px;top:527px}
+</style>
+<div class="layer bg"></div>
+<div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div><div class="blob" id="b4"></div>
+<div class="tag"><b>06</b>Morphing liquid shapes</div>
+<div id="shape"></div><div id="t">FLOW STATE</div><div id="dots"></div>
+<script>
+HF.scene(function(tl,h){
+  var forms=['62% 38% 46% 54%/55% 45% 55% 45%','38% 62% 63% 37%/41% 62% 38% 59%','50% 50% 33% 67%/55% 27% 73% 45%','70% 30% 30% 70%/30% 60% 40% 70%','50% 50% 50% 50%/50% 50% 50% 50%'];
+  tl.fromTo('#shape',{scale:0,rotation:-90},{scale:1,rotation:0,duration:1.2,ease:'elastic.out(1,.6)'},.2);
+  forms.forEach(function(f,i){tl.to('#shape',{borderRadius:f,duration:1.1,ease:'sine.inOut'},1.2+i*1.1);});
+  tl.to('#shape',{rotation:180,duration:6,ease:'sine.inOut'},.8);
+  tl.to('#b1',{x:700,y:200,duration:7,ease:'sine.inOut'},0);
+  tl.to('#b2',{x:-640,y:-60,duration:7,ease:'sine.inOut'},0);
+  tl.to('#b3',{x:300,y:-300,scale:1.4,duration:7,ease:'sine.inOut'},0);
+  tl.to('#b4',{x:-800,y:420,duration:7,ease:'sine.inOut'},0);
+  var chars=h.split(h.$('#t'));
+  tl.from(chars,{opacity:0,y:50,scale:.4,duration:.6,stagger:.06,ease:'back.out(2.4)'},1.4);
+  var r=h.rng(3),host=h.$('#dots'),i;
+  for(i=0;i<24;i++){var d=document.createElement('div');d.className='dot';host.appendChild(d);var a=i/24*Math.PI*2;
+    tl.fromTo(d,{x:0,y:0,scale:0},{x:Math.cos(a)*(430+r()*80),y:Math.sin(a)*(430+r()*80),scale:.4+r()*.8,duration:1.4,ease:'expo.out'},3.2+i*.02);
+    tl.to(d,{x:Math.cos(a+1.6)*470,y:Math.sin(a+1.6)*470,duration:2.4,ease:'sine.inOut'},4.6);}
+  tl.to(['#shape','#t','#dots'],{scale:0,opacity:0,duration:.6,ease:'back.in(2)'},6.4);
+});
+</script>

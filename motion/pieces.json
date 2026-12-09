@@ -1,0 +1,55 @@
+{
+  "title": "HyperFrames Motion Graphics Showcase",
+  "output": "motion-graphics-reel",
+  "crossfade": 0.5,
+  "pieces": [
+    {
+      "id": "m01-kinetic-type",
+      "duration": 7,
+      "label": "Kinetic typography"
+    },
+    {
+      "id": "m02-data-viz",
+      "duration": 8,
+      "label": "Animated data visualisation"
+    },
+    {
+      "id": "m03-logo-reveal",
+      "duration": 6,
+      "label": "SVG stroke + particle logo reveal"
+    },
+    {
+      "id": "m04-3d-cards",
+      "duration": 7,
+      "label": "3D perspective card carousel"
+    },
+    {
+      "id": "m05-text-fx",
+      "duration": 7,
+      "label": "Text effects: scramble, type, outline"
+    },
+    {
+      "id": "m06-liquid",
+      "duration": 7,
+      "label": "Morphing liquid shapes + gradient mesh"
+    },
+    {
+      "id": "m07-broadcast",
+      "duration": 7,
+      "label": "Broadcast lower-thirds, ticker, social"
+    },
+    {
+      "id": "m08-radial-viz",
+      "duration": 7,
+      "label": "Audio-style radial visualiser"
+    },
+    {
+      "id": "m09-overlay-alpha",
+      "duration": 6,
+      "label": "Transparent WebM overlay composited on live footage",
+      "format": "webm",
+      "transparent": true,
+      "overlay": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<style>
+.bg{background:radial-gradient(circle at 50% 50%,#101a3d,#05060c 70%)}
+#logo{position:absolute;left:660px;top:230px;width:600px;height:600px}
+#word{position:absolute;left:0;right:0;top:810px;text-align:center;font-size:92px;font-weight:800;letter-spacing:22px}
+#tagline{position:absolute;left:0;right:0;top:930px;text-align:center;font-size:30px;letter-spacing:12px;color:#8d97c9;text-transform:uppercase}
+.p{position:absolute;left:960px;top:530px;width:10px;height:10px;border-radius:50%}
+#ring{position:absolute;left:660px;top:230px;width:600px;height:600px;border-radius:50%;border:4px solid #4af0c4;opacity:0}
+</style>
+<div class="layer bg"></div><div class="tag"><b>03</b>SVG stroke + particle logo reveal</div>
+<div id="ring"></div><div id="parts"></div>
+<svg id="logo" viewBox="0 0 200 200">
+ <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4af0c4"/><stop offset="1" stop-color="#4a8cff"/></linearGradient></defs>
+ <polygon id="hex" points="100,12 176,56 176,144 100,188 24,144 24,56" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+ <path id="m" d="M62 138 L62 62 L100 108 L138 62 L138 138" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+ <polygon id="fill" points="100,12 176,56 176,144 100,188 24,144 24,56" fill="url(#lg)" opacity="0"/>
+</svg>
+<div id="word">HYPERFRAME</div><div id="tagline">Write HTML &middot; Render video</div>
+<script>
+HF.scene(function(tl,h){
+  var r=h.rng(5),host=h.$('#parts'),cols=['#4af0c4','#4a8cff','#fff','#ffb347'],i;
+  for(i=0;i<70;i++){var p=document.createElement('div');p.className='p';p.style.background=cols[i%4];host.appendChild(p);
+    var ang=r()*Math.PI*2,dist=300+r()*520,s=.4+r()*1.4;
+    tl.fromTo(p,{x:0,y:0,scale:0,opacity:1},{x:Math.cos(ang)*dist,y:Math.sin(ang)*dist,scale:s,duration:1.8,ease:'expo.out'},2.1+r()*.15);
+    tl.to(p,{opacity:0,duration:.8},3.2+r()*.5);}
+  var chars=h.split(h.$('#word'));
+  tl.to('#hex',{strokeDashoffset:0,duration:1.3,ease:'power2.inOut'},.3);
+  tl.to('#m',{strokeDashoffset:0,duration:1.1,ease:'power2.inOut'},1.2);
+  tl.to('#fill',{opacity:.22,duration:.5},2.1);
+  tl.fromTo('#logo',{scale:1},{scale:1.08,transformOrigin:'50% 50%',duration:.35,yoyo:true,repeat:1,ease:'power2.out'},2.1);
+  tl.fromTo('#ring',{scale:.6,opacity:.9},{scale:2.4,opacity:0,duration:1.4,ease:'power2.out'},2.1);
+  tl.from(chars,{y:60,opacity:0,duration:.6,stagger:.05,ease:'back.out(2)'},2.4);
+  tl.from('#tagline',{opacity:0,letterSpacing:'40px',duration:1.2,ease:'power3.out'},3.4);
+  tl.to('#logo',{rotation:360,transformOrigin:'50% 50%',duration:2.2,ease:'power3.inOut'},3.8);
+});
+</script>

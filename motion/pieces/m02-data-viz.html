@@ -1,0 +1,45 @@
+<style>
+.bg{background:linear-gradient(135deg,#0b1020,#111a38)}
+h1{position:absolute;left:120px;top:120px;margin:0;font-size:68px;font-weight:800}
+h2{position:absolute;left:120px;top:210px;margin:0;font-size:28px;font-weight:400;color:#8d97c9}
+.row{position:absolute;left:120px;height:54px;width:900px}
+.lab{position:absolute;left:0;top:0;width:190px;line-height:54px;font-size:30px;color:#cfd6ff}
+.bar{position:absolute;left:200px;top:0;height:54px;border-radius:10px;width:0}
+.val{position:absolute;left:200px;top:0;line-height:54px;font-size:30px;font-weight:700}
+#chart{position:absolute;left:1120px;top:330px;width:680px;height:420px}
+.kpi{position:absolute;right:120px;font-size:96px;font-weight:900}
+.kpi small{display:block;font-size:24px;letter-spacing:4px;color:#8d97c9;font-weight:400;text-transform:uppercase}
+#donut{position:absolute;left:1280px;top:760px}
+</style>
+<div class="layer bg"></div><div class="grid"></div><div class="tag"><b>02</b>Animated data visualisation</div>
+<h1>Render throughput by runner</h1><h2>frames per second &middot; higher is better</h2>
+<div id="rows"></div>
+<svg id="chart" viewBox="0 0 680 420"><g stroke="#2b3566" stroke-width="1"><line x1="0" y1="400" x2="680" y2="400"/><line x1="0" y1="300" x2="680" y2="300"/><line x1="0" y1="200" x2="680" y2="200"/><line x1="0" y1="100" x2="680" y2="100"/></g>
+<path id="area" d="M0 380 C80 350 120 330 170 300 S280 240 340 200 S470 120 520 100 S620 50 680 30 L680 400 L0 400Z" fill="url(#ag)" opacity="0"/>
+<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4af0c4" stop-opacity=".45"/><stop offset="1" stop-color="#4af0c4" stop-opacity="0"/></linearGradient></defs>
+<path id="line" d="M0 380 C80 350 120 330 170 300 S280 240 340 200 S470 120 520 100 S620 50 680 30" pathLength="1" fill="none" stroke="#4af0c4" stroke-width="6" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="1"/>
+<circle id="dot" r="12" fill="#fff" cx="0" cy="380"/></svg>
+<svg id="donut" width="260" height="260" viewBox="0 0 260 260"><circle cx="130" cy="130" r="100" fill="none" stroke="#1f2850" stroke-width="28"/>
+<circle id="arc" cx="130" cy="130" r="100" fill="none" stroke="#ffb347" stroke-width="28" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 130 130)"/>
+<text id="pct" x="130" y="146" text-anchor="middle" font-size="56" font-weight="800" fill="#fff" font-family="Inter,Arial,sans-serif">0%</text></svg>
+<div class="kpi" style="top:150px;color:#4af0c4"><small>total frames</small><span id="k1">0</span></div>
+<script>
+HF.scene(function(tl,h){
+  var data=[['Matrix x8',412,'#4af0c4'],['Matrix x4',268,'#4a8cff'],['Single job',118,'#ff5c8a'],['Laptop',96,'#ffb347'],['Docker',71,'#b48cff']];
+  var host=h.$('#rows');
+  data.forEach(function(d,i){var r=document.createElement('div');r.className='row';r.style.top=(300+i*86)+'px';
+    r.innerHTML='<div class="lab">'+d[0]+'</div><div class="bar" style="background:'+d[2]+'"></div><div class="val" style="color:'+d[2]+'">0</div>';host.appendChild(r);
+    var bar=r.querySelector('.bar'),val=r.querySelector('.val'),w=d[1]/412*620;
+    tl.from(r,{opacity:0,x:-60,duration:.5,ease:'power3.out'},.4+i*.12);
+    tl.to(bar,{width:w,duration:1.6,ease:'power3.out'},.7+i*.12);
+    tl.to(val,{left:200+w+16,duration:1.6,ease:'power3.out'},.7+i*.12);
+    h.counter(tl,val,0,d[1],.7+i*.12,1.6);});
+  tl.to('#area',{opacity:1,duration:1.2},3.2);
+  tl.to('#line',{strokeDashoffset:0,duration:2.2,ease:'power2.inOut'},2.8);
+  tl.fromTo('#dot',{attr:{cx:0,cy:380}},{attr:{cx:680,cy:30},duration:2.2,ease:'power2.inOut'},2.8);
+  tl.to('#arc',{strokeDashoffset:.27,duration:1.8,ease:'power3.out'},4.2);
+  var o={v:0};tl.to(o,{v:73,duration:1.8,ease:'power3.out',onUpdate:function(){h.$('#pct').textContent=Math.round(o.v)+'%';}},4.2);
+  h.counter(tl,h.$('#k1'),0,1280000,2.4,3,function(v){return Math.round(v).toLocaleString('en-US');});
+  tl.to('#donut',{scale:1.06,transformOrigin:'50% 50%',duration:.8,yoyo:true,repeat:1,ease:'sine.inOut'},6);
+});
+</script>

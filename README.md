@@ -1,16 +1,15 @@
 # hyperframe-video-generation
-Generating Videos using HyperFrames Pipeline
 
-The official documentation confirms that only the project source is essential, and a simple project may only need an index.html file and an asset. The index.html file is the top-level composition that defines the video's timeline, scenes, and animations.
+Generating videos with the [HyperFrames](https://hyperframes.heygen.com) pipeline on free GitHub Actions runners.
 
-🛠️ Other Dependencies Handled by the Workflow
+| Workflow | What it makes | Output |
+|---|---|---|
+| **Render Story (matrix → film)** | *Pip and the Fallen Star* — 8 scenes, 6 characters, ~55 s with crossfades and a generated score | `output/story/` |
+| **Render Motion Graphics Showcase** | 9 pieces: kinetic type, data-viz, logo reveal, 3D cards, text FX, liquid shapes, broadcast graphics, radial visualiser, alpha-channel overlay | `output/motion/` |
 
-The workflow itself is designed to install the other required tools, so you do not need to commit them:
+Run either from **Actions → Run workflow** (choose `draft` for a fast first pass). Both also run on pushes
+that touch their sources. See [docs/PIPELINE.md](docs/PIPELINE.md).
 
-    Node.js & FFmpeg: The workflow includes steps to install these automatically.
+The original `render-matrix.yml` is untouched.
 
-    HyperFrames CLI: The workflow installs the latest version of the CLI globally (npm install -g hyperframes@latest).
-
-    jq: The ubuntu-latest runner comes with jq pre-installed, so the JSON parsing in your render step will work without extra setup.
-
-    
+Node.js, FFmpeg and the HyperFrames CLI are installed by `.github/actions/setup-hyperframes`.

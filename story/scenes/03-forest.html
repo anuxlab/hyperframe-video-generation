@@ -1,0 +1,48 @@
+<style>
+.sky{background:linear-gradient(#07102b,#14305a 60%,#1d4a5a)}
+.moon{position:absolute;left:1380px;top:110px;width:170px;height:170px;border-radius:50%;background:#fff6d8;box-shadow:0 0 120px 40px rgba(255,246,216,.35)}
+.tree{position:absolute;bottom:0;width:0;height:0;border-left:var(--w) solid transparent;border-right:var(--w) solid transparent;border-bottom:var(--h) solid var(--c)}
+.band{position:absolute;left:0;bottom:0;width:3000px;height:100%}
+.ground{position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(#10281f,#0a1913)}
+</style>
+<div class="layer sky" id="sky"></div><div class="moon" id="moon"></div>
+<div class="band" id="far"></div><div class="band" id="mid"></div><div class="band" id="near"></div>
+<div class="ground"></div>
+<div class="layer" id="fx"></div>
+<div class="cw" id="pipw" style="left:240px;top:640px;width:230px"></div>
+<div class="cw" id="lunaw" style="left:1700px;top:700px;width:340px"></div>
+<div class="bubble" id="b1" style="left:1080px;top:470px;--tail:240px">I know where it landed!</div>
+<div class="bubble" id="b2" style="left:260px;top:430px;--tail:120px">Lead the way, Luna!</div>
+<div class="caption" id="cap">Through the Whispering Woods...</div>
+<div class="vignette"></div>
+<script>
+HF.scene(function(tl,h){
+  var $=h.$; $('#pipw').innerHTML=HF.C.pip(); $('#lunaw').innerHTML=HF.C.luna();
+  function forest(id,n,seed,hmin,hmax,col,bottom){ var r=h.rng(seed),b=$(id),i,t;
+    for(i=0;i<n;i++){ t=document.createElement('div'); t.className='tree';
+      var H=hmin+r()*(hmax-hmin);
+      t.style.cssText='left:'+(i*(3000/n)+r()*40)+'px;bottom:'+bottom+'px;--w:'+(H*.28)+'px;--h:'+H+'px;--c:'+col; b.appendChild(t);} }
+  forest('#far',26,3,260,420,'#12304a',180); forest('#mid',18,5,340,560,'#0c2236',120); forest('#near',12,8,520,820,'#06131f',40);
+  h.stars(tl,$('#sky'),70,5,{maxY:420});
+  h.sparks(tl,$('#fx'),40,9,{y0:520,h:420});
+  tl.from('#cap',{opacity:0,y:20,duration:.8},.2); tl.to('#cap',{opacity:0,duration:.5},2.8);
+  // parallax pan
+  tl.fromTo('#far',{x:0},{x:-220,duration:8,ease:'none'},0);
+  tl.fromTo('#mid',{x:0},{x:-520,duration:8,ease:'none'},0);
+  tl.fromTo('#near',{x:0},{x:-1100,duration:8,ease:'none'},0);
+  tl.fromTo('#moon',{y:0},{y:-30,duration:8,ease:'none'},0);
+  // Pip walks in & bobs
+  tl.fromTo('#pipw',{x:-400},{x:260,duration:2.4,ease:'power2.out'},.2);
+  for(var i=0;i<12;i++){ tl.to('#pipw .body',{y:-12,rotation:(i%2?2:-2),svgOrigin:'110 260',duration:.22,yoyo:true,repeat:1,ease:'sine.inOut'},.2+i*.44); }
+  // Luna bounds in
+  tl.fromTo('#lunaw',{x:500},{x:-480,duration:1.5,ease:'power3.out'},2.6);
+  tl.to('#lunaw .tail',{rotation:14,svgOrigin:'240 150',duration:.3,yoyo:true,repeat:11,ease:'sine.inOut'},3);
+  tl.from('#lunaw .head',{rotation:-10,svgOrigin:'118 118',duration:.5,ease:'back.out(3)'},4);
+  tl.fromTo('#b1',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},4.2);
+  tl.to('#b1',{opacity:0,duration:.3},5.9);
+  tl.fromTo('#b2',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},5.7);
+  tl.to('#b2',{opacity:0,duration:.3},7.2);
+  tl.to('#lunaw',{x:-1700,duration:1.6,ease:'power2.in'},6.4);
+  tl.to('#pipw',{x:1300,duration:1.8,ease:'power2.in'},6.5);
+});
+</script>

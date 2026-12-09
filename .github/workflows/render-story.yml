@@ -1,0 +1,112 @@
+name: Render Story (matrix → film)
+
+# Renders every scene of story/scenes.json in parallel (one runner per scene),
+# stitches them into one film with crossfades + a generated score, and commits
+# the results back into output/story/.
+on:
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: Encoding quality
+        type: choice
+        options: [draft, standard, high]
+        default: standard
+      fps:
+        description: Frames per second
+        type: choice
+        options: ['24', '30', '60']
+        default: '30'
+      commit:
+        description: Commit outputs back to the repo
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ['story/**', 'tools/**', '.github/workflows/render-story.yml', '.github/actions/**']
+
+concurrency:
+  group: render-story-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "matrix=$(python3 tools/cfg.py story/scenes.json matrix)" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-hyperframes
+      - name: Render ${{ matrix.id }}
+        run: tools/render.sh story "${{ matrix.id }}" "clips/${{ matrix.id }}.mp4" "${{ inputs.fps || '30' }}" "${{ inputs.quality || 'standard' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip-${{ matrix.id }}
+          path: clips/${{ matrix.id }}.mp4
+          retention-days: 7
+          if-no-files-found: error
+
+  aggregate:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: ./.github/actions/setup-hyperframes   # only needed for FFmpeg here
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clip-*
+          path: clips
+          merge-multiple: true
+      - name: Stitch the film
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          ls -la clips
+          rm -rf output/story && mkdir -p output/story
+          tools/aggregate.sh story clips output/story
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-film
+          path: output/story/final/*.mp4
+          retention-days: 14
+      - name: Summary
+        run: |
+          {
+            echo "## 🎬 Pip and the Fallen Star"
+            echo ""
+            jq -r '"Duration: \(.duration_seconds)s · \(.clips|length) scenes" ' output/story/manifest.json 2>/dev/null || true
+            echo ""
+            echo "Final cut is attached as the **final-film** artifact and committed to \`output/story/final/\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit outputs back
+        if: ${{ github.event_name == 'push' || inputs.commit }}
+        run: |
+          git config user.name  "hyperframes-bot"
+          git config user.email "hyperframes-bot@users.noreply.github.com"
+          git add output/story
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "chore(story): render film [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((RANDOM % 8 + 3))
+          done
+          echo "push failed after retries"; exit 1

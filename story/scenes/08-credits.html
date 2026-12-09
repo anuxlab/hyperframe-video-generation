@@ -1,0 +1,31 @@
+<style>
+.sky{background:linear-gradient(#050816,#0b1030)}
+#roll{position:absolute;left:0;right:0;top:0;text-align:center}
+.row{margin:0 0 64px;font-size:48px;color:#cfd6ff}
+.row b{display:block;font-size:30px;letter-spacing:10px;color:#ffd96a;margin-bottom:8px;text-transform:uppercase}
+.big{font-size:110px;font-weight:900;letter-spacing:6px;color:#fff}
+#theend{position:absolute;left:0;right:0;top:440px;text-align:center;font-size:150px;font-weight:900;letter-spacing:20px;color:#fff6d0;text-shadow:0 0 60px rgba(255,214,90,.8);opacity:0}
+.mini{position:absolute;width:110px}
+</style>
+<div class="layer sky" id="sky"></div>
+<div class="cw mini" id="m1" style="left:200px;top:760px"></div><div class="cw mini" id="m2" style="left:420px;top:830px;width:150px"></div>
+<div class="cw mini" id="m3" style="left:1300px;top:740px;width:130px"></div><div class="cw mini" id="m4" style="left:1560px;top:760px;width:120px"></div>
+<div id="roll">
+  <div class="row big" style="padding-top:60px">PIP &amp; THE FALLEN STAR</div>
+  <div class="row"><b>Starring</b>Pip the Robot</div>
+  <div class="row"><b>With</b>Luna the Fox &middot; Professor Hoot<br>Captain Octo &middot; Nimbus the Cloud Dragon</div>
+  <div class="row"><b>Written in</b>HTML, CSS &amp; GSAP</div>
+  <div class="row"><b>Rendered with</b>HyperFrames on GitHub Actions</div>
+</div>
+<div id="theend">THE END</div>
+<div class="vignette"></div>
+<script>
+HF.scene(function(tl,h){
+  var $=h.$; $('#m1').innerHTML=HF.C.pip(); $('#m2').innerHTML=HF.C.luna(); $('#m3').innerHTML=HF.C.owl(); $('#m4').innerHTML=HF.C.octo();
+  h.stars(tl,$('#sky'),160,91,{maxY:1000});
+  tl.fromTo('#roll',{y:1100},{y:-720,duration:4.4,ease:'none'},0);
+  tl.from(['#m1','#m2','#m3','#m4'],{scale:0,opacity:0,duration:.6,stagger:.15,ease:'back.out(2)'},.4);
+  [['#m1',0],['#m2',1],['#m3',2],['#m4',3]].forEach(function(p){ tl.to(p[0],{y:-16,duration:.5,yoyo:true,repeat:9,ease:'sine.inOut'},.8+p[1]*.12); });
+  tl.fromTo('#theend',{opacity:0,scale:.8,letterSpacing:'60px'},{opacity:1,scale:1,letterSpacing:'20px',duration:1.2,ease:'power3.out'},4);
+});
+</script>

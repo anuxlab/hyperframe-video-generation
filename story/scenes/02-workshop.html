@@ -1,0 +1,54 @@
+<style>
+.wall{background:linear-gradient(#3b2a22,#2a1c17)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(#5a3b2a,#3a2418)}
+.win{position:absolute;left:660px;top:120px;width:600px;height:420px;border:18px solid #6b4328;border-radius:300px 300px 12px 12px;overflow:hidden;
+  background:linear-gradient(#0a0f2e,#1c2a6b)}
+.win:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:12px;margin-left:-6px;background:#6b4328}
+.shelf{position:absolute;height:14px;background:#6b4328;border-radius:4px}
+.jar{position:absolute;width:46px;height:70px;border-radius:10px;opacity:.9}
+.lamp{position:absolute;left:260px;top:0;width:6px;height:200px;background:#222}
+.lampb{position:absolute;left:210px;top:190px;width:106px;height:60px;border-radius:60px 60px 0 0;background:#ffcb5c;box-shadow:0 0 120px 60px rgba(255,200,90,.35)}
+#shoot{position:absolute;width:260px;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(35deg);opacity:0}
+</style>
+<div class="layer wall"></div>
+<div class="win" id="win"><div id="wsky"></div><div id="shoot"></div></div>
+<div class="shelf" style="left:60px;top:420px;width:420px"></div>
+<div class="shelf" style="left:1440px;top:360px;width:420px"></div>
+<div class="jar" style="left:90px;top:350px;background:#59d28b"></div><div class="jar" style="left:170px;top:350px;background:#ff8a65"></div>
+<div class="jar" style="left:1480px;top:290px;background:#7ec8ff"></div><div class="jar" style="left:1570px;top:290px;background:#ffd23f"></div>
+<div class="lamp"></div><div class="lampb" id="lampb"></div>
+<div class="floor"></div>
+<div class="cw" id="owlw" style="left:240px;top:520px;width:300px"></div>
+<div class="cw" id="pipw" style="left:1000px;top:620px;width:240px"></div>
+<div class="bubble" id="b1" style="left:150px;top:420px;--tail:180px">Hoo! A star... it's falling!</div>
+<div class="bubble" id="b2" style="left:880px;top:470px;--tail:110px">Let's go find it!</div>
+<div id="flash" class="layer" style="background:#fff;opacity:0"></div>
+<div class="caption" id="cap">Deep in Professor Hoot's workshop, a tiny robot wakes...</div>
+<div class="vignette"></div>
+<script>
+HF.scene(function(tl,h){
+  var $=h.$; $('#owlw').innerHTML=HF.C.owl(); $('#pipw').innerHTML=HF.C.pip();
+  h.stars(tl,$('#wsky'),40,22,{maxY:380});
+  tl.set('#pipw .eye',{scaleY:.05,transformOrigin:'50% 50%'},0);
+  tl.from('#cap',{opacity:0,y:20,duration:.8},.3); tl.to('#cap',{opacity:0,duration:.5},3.6);
+  tl.from('#owlw',{x:-120,opacity:0,duration:1,ease:'power2.out'},.2);
+  tl.to('#owlw .wingL',{rotation:-8,svgOrigin:'60 150',duration:.6,yoyo:true,repeat:9,ease:'sine.inOut'},.5);
+  // Pip boots up
+  tl.fromTo('#pipw .eL',{scaleY:.05},{scaleY:1,duration:.3,ease:'power2.out'},1.6);
+  tl.fromTo('#pipw .eR',{scaleY:.05},{scaleY:1,duration:.3,ease:'power2.out'},1.7);
+  tl.fromTo('#pipw .ant',{fill:'#555'},{fill:'#ffd23f',duration:.4},1.5);
+  tl.to('#pipw .body',{y:-14,duration:.4,yoyo:true,repeat:1,ease:'power2.out'},1.9);
+  // shooting star
+  tl.fromTo('#shoot',{x:-120,y:-60,opacity:1},{x:620,y:420,duration:1.1,ease:'power1.in'},3.6);
+  tl.fromTo('#shoot',{opacity:1},{opacity:0,duration:.2},4.6);
+  tl.to('#flash',{opacity:.5,duration:.08,yoyo:true,repeat:1},4.4);
+  tl.to('#win',{x:6,duration:.05,yoyo:true,repeat:9},4.5);
+  tl.to('#pipw .eye',{scaleY:1.25,duration:.2},4.4);
+  tl.fromTo('#b1',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},4.7);
+  tl.to('#b1',{opacity:0,duration:.3},6.4);
+  tl.fromTo('#b2',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},6.5);
+  tl.to('#pipw .armR',{rotation:-120,svgOrigin:'154 153',duration:.4,ease:'back.out(2)'},6.5);
+  tl.to('#pipw',{x:-30,duration:1,ease:'sine.inOut'},6.6);
+  tl.to('#lampb',{opacity:.7,duration:.12,yoyo:true,repeat:5},4.4);
+});
+</script>

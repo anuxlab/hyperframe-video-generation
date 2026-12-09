@@ -1,0 +1,30 @@
+name: Setup HyperFrames
+description: Node 22, FFmpeg, the HyperFrames CLI and a cached headless Chrome
+inputs:
+  version:
+    description: npm version/tag of the hyperframes CLI
+    default: latest
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Install FFmpeg + bc
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq ffmpeg bc
+        ffmpeg -version | head -1
+    - name: Cache HyperFrames Chrome
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/hyperframes
+        key: hyperframes-chrome-${{ runner.os }}-${{ inputs.version }}
+        restore-keys: hyperframes-chrome-${{ runner.os }}-
+    - name: Install HyperFrames CLI
+      shell: bash
+      run: |
+        npm install -g "hyperframes@${{ inputs.version }}"
+        hyperframes telemetry disable || true
+        hyperframes doctor || true

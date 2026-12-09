@@ -1,0 +1,42 @@
+<style>
+.bg{background:linear-gradient(120deg,#1c2b57,#0b1229 60%,#2a1457)}
+.cam{position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,rgba(255,255,255,.08),transparent 50%)}
+#lt{position:absolute;left:100px;bottom:230px;height:120px;width:760px;overflow:hidden}
+#ltbg{position:absolute;inset:0;background:#fff;transform-origin:left}
+#ltaccent{position:absolute;left:0;top:0;bottom:0;width:18px;background:#ff3d5a}
+#ltname{position:absolute;left:44px;top:14px;color:#0b1229;font-size:48px;font-weight:800}
+#ltrole{position:absolute;left:44px;top:70px;color:#5a6390;font-size:26px;letter-spacing:3px;text-transform:uppercase}
+#ticker{position:absolute;left:0;right:0;bottom:0;height:90px;background:#0b1229;border-top:4px solid #ff3d5a;overflow:hidden}
+#tlabel{position:absolute;left:0;top:0;bottom:0;width:230px;background:#ff3d5a;font-weight:900;font-size:34px;line-height:90px;text-align:center;letter-spacing:4px}
+#tt{position:absolute;left:260px;top:0;line-height:90px;font-size:34px;white-space:nowrap}
+#live{position:absolute;right:80px;top:60px;background:#ff3d5a;padding:10px 26px;border-radius:8px;font-weight:900;font-size:30px;letter-spacing:5px}
+#follow{position:absolute;right:100px;top:300px;width:520px;background:#fff;color:#111;border-radius:28px;padding:26px 30px;box-shadow:0 20px 60px rgba(0,0,0,.45);display:flex;align-items:center;gap:22px}
+#av{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#ff3d7f,#ffb347)}
+#follow b{font-size:32px;display:block}#follow span{font-size:22px;color:#667}
+#btn{margin-left:auto;background:#3b82f6;color:#fff;border-radius:999px;padding:12px 26px;font-size:24px;font-weight:700}
+#score{position:absolute;left:100px;top:60px;display:flex;border-radius:12px;overflow:hidden;font-size:36px;font-weight:800}
+#score div{padding:14px 28px}
+</style>
+<div class="layer bg"></div><div class="cam"></div><div class="tag" style="left:560px"><b>07</b>Broadcast graphics</div>
+<div id="score"><div style="background:#fff;color:#0b1229">HYP</div><div id="s1" style="background:#ff3d5a">0</div><div id="s2" style="background:#3b82f6">0</div><div style="background:#fff;color:#0b1229">FRM</div></div>
+<div id="live">LIVE</div>
+<div id="lt"><div id="ltbg"></div><div id="ltaccent"></div><div id="ltname">Ada Lovelace</div><div id="ltrole">Chief Frame Officer</div></div>
+<div id="follow"><div id="av"></div><div><b>@hyperframes</b><span>12.4K followers</span></div><div id="btn">Follow</div></div>
+<div id="ticker"><div id="tlabel">NEWS</div><div id="tt">Matrix renders finish in minutes &bull; Zero servers &bull; Every frame is deterministic &bull; HTML is the new timeline &bull; Commit, push, watch it render &bull; Matrix renders finish in minutes &bull; Zero servers</div></div>
+<script>
+HF.scene(function(tl,h){
+  tl.from('#score',{y:-120,duration:.7,ease:'back.out(1.8)'},.2);
+  h.counter(tl,h.$('#s1'),0,3,1,1.5);h.counter(tl,h.$('#s2'),0,2,1.6,1.2);
+  tl.from('#live',{scale:0,duration:.4,ease:'back.out(3)'},.6);
+  tl.to('#live',{opacity:.35,duration:.5,yoyo:true,repeat:11,ease:'steps(1)'},1);
+  tl.fromTo('#ltbg',{scaleX:0},{scaleX:1,duration:.6,ease:'power4.out'},.9);
+  tl.from(['#ltname','#ltrole'],{x:-60,opacity:0,duration:.6,stagger:.12,ease:'power3.out'},1.2);
+  tl.to('#lt',{x:-900,duration:.6,ease:'power3.in'},3.4);
+  tl.from('#ticker',{y:100,duration:.6,ease:'power3.out'},.4);
+  tl.fromTo('#tt',{x:1900},{x:-2600,duration:6.4,ease:'none'},.6);
+  tl.from('#follow',{x:700,rotation:6,duration:.8,ease:'back.out(1.6)'},3.2);
+  tl.to('#btn',{scale:1.18,duration:.2,yoyo:true,repeat:3,ease:'sine.inOut'},4.4);
+  tl.to('#btn',{background:'#22c55e',duration:.2},5.2);
+  tl.to('#follow',{x:700,duration:.6,ease:'power3.in'},6.2);
+});
+</script>

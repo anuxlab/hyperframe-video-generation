@@ -1,0 +1,40 @@
+<style>
+.sky{background:linear-gradient(#0a1030,#233a7a 55%,#e48f6a 100%)}
+.moon{position:absolute;left:200px;top:120px;width:210px;height:210px;border-radius:50%;background:#fff4d6;box-shadow:0 0 140px 60px rgba(255,244,214,.3)}
+.sea{position:absolute;left:0;right:0;top:640px;bottom:0;background:linear-gradient(#17407a,#08193a)}
+.wave{position:absolute;left:-200px;width:2400px;height:160px}
+#glint{position:absolute;left:190px;top:650px;width:240px;height:400px;background:linear-gradient(rgba(255,244,214,.5),transparent);filter:blur(10px)}
+</style>
+<div class="layer sky" id="sky"></div><div class="moon"></div>
+<div class="sea"></div><div id="glint"></div>
+<svg class="wave" id="w1" style="top:610px" viewBox="0 0 2400 160"><path d="M0 80 Q150 10 300 80 T600 80 T900 80 T1200 80 T1500 80 T1800 80 T2100 80 T2400 80 V160 H0Z" fill="#1d4f94"/></svg>
+<div class="cw" id="octow" style="left:1250px;top:560px;width:260px"></div>
+<div class="cw" id="boatw" style="left:-500px;top:380px;width:520px"></div>
+<div class="cw" id="pipw" style="left:0;top:0;width:100px"></div>
+<div class="cw" id="lunaw" style="left:0;top:0;width:150px"></div>
+<svg class="wave" id="w2" style="top:720px" viewBox="0 0 2400 160"><path d="M0 80 Q150 150 300 80 T600 80 T900 80 T1200 80 T1500 80 T1800 80 T2100 80 T2400 80 V160 H0Z" fill="#12396f"/></svg>
+<svg class="wave" id="w3" style="top:830px" viewBox="0 0 2400 160"><path d="M0 80 Q150 20 300 80 T600 80 T900 80 T1200 80 T1500 80 T1800 80 T2100 80 T2400 80 V160 H0Z" fill="#0b2a56"/></svg>
+<div class="bubble" id="b1" style="left:1120px;top:380px;--tail:170px">Ahoy, little ones! All aboard!</div>
+<div class="caption" id="cap">Captain Octo ferries them across the Midnight Sea</div>
+<div class="vignette"></div>
+<script>
+HF.scene(function(tl,h){
+  var $=h.$; $('#octow').innerHTML=HF.C.octo(); $('#boatw').innerHTML=HF.C.boat(); $('#pipw').innerHTML=HF.C.pip(); $('#lunaw').innerHTML=HF.C.luna();
+  h.stars(tl,$('#sky'),90,31,{maxY:420});
+  tl.from('#cap',{opacity:0,y:20,duration:.8},.2); tl.to('#cap',{opacity:0,duration:.5},3.4);
+  tl.to('#w1',{x:-300,duration:8,ease:'none'},0); tl.to('#w2',{x:-600,duration:8,ease:'none'},0); tl.to('#w3',{x:-900,duration:8,ease:'none'},0);
+  tl.to('#glint',{opacity:.5,duration:.8,yoyo:true,repeat:9,ease:'sine.inOut'},0);
+  // octopus rises, waves
+  tl.from('#octow',{y:360,duration:1.2,ease:'back.out(1.6)'},.6);
+  [0,1,2,3].forEach(function(i){ tl.to('#octow .t'+i,{rotation:(i%2?14:-14),svgOrigin:(80+i*30)+' 200',duration:.5,yoyo:true,repeat:11,ease:'sine.inOut'},.8+i*.1); });
+  tl.fromTo('#b1',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.4,ease:'back.out(2.4)'},2.2); tl.to('#b1',{opacity:0,duration:.3},4);
+  // boat + crew sail in together (same x tweens, no relative values -> seek-safe)
+  tl.set('#pipw',{left:-300,top:498},0); tl.set('#lunaw',{left:-210,top:516},0);
+  var crew=['#boatw','#pipw','#lunaw'];
+  tl.fromTo(crew,{x:0},{x:1100,duration:3.6,ease:'power2.out'},.4);
+  tl.to(crew,{x:2900,duration:3.6,ease:'power2.in'},4.2);
+  // bobbing on the swell (absolute values)
+  for(var i=0;i<8;i++){ tl.fromTo(crew,{y:0,rotation:0},{y:14,rotation:(i%2?1.5:-1.5),duration:.5,yoyo:true,repeat:1,ease:'sine.inOut'},.4+i*1); }
+  tl.to('#octow',{x:-80,duration:3,ease:'sine.inOut'},4.5);
+});
+</script>

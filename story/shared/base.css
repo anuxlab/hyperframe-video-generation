@@ -1,0 +1,20 @@
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;
+  font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#fff}
+.layer{position:absolute;inset:0}
+.abs{position:absolute}
+.char{position:absolute;overflow:visible}
+.star{position:absolute;border-radius:50%;background:#fff}
+.ch{display:inline-block;white-space:pre}
+.caption{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:44px;
+  font-weight:600;letter-spacing:.5px;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.vignette{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.bars{position:absolute;left:0;right:0;height:90px;background:#000;z-index:50}
+.bars.t{top:0}.bars.b{bottom:0}
+.cw{position:absolute}.cw svg{width:100%;height:auto;display:block;overflow:visible}
+.bubble{position:absolute;background:#fff;color:#1b1b2f;font-size:36px;font-weight:700;padding:22px 34px;
+  border-radius:34px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform-origin:50% 100%}
+.bubble:after{content:"";position:absolute;bottom:-18px;left:var(--tail,60px);border:18px solid transparent;
+  border-top-color:#fff;border-bottom:0}
+.glow{filter:drop-shadow(0 0 28px rgba(255,214,90,.9))}
